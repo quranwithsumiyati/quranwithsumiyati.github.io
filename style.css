@@ -1226,20 +1226,6 @@
     }
 
     footer .meta { font-size: .8rem; color: var(--muted); line-height: 1.7; }
-    .footer-portal-link {
-      color: var(--green);
-      font-weight: 600;
-      text-decoration: underline;
-      display: inline-flex;
-      align-items: center;
-      min-height: 40px;
-      padding: 0 .45rem;
-      border-radius: 6px;
-    }
-    .footer-portal-link:hover {
-      background: rgba(30, 74, 53, 0.06);
-      color: var(--gold-text);
-    }
 
     /* ── Mobile bottom tab bar ── */
     .tab-bar {
