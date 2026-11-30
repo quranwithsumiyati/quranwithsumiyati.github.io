@@ -581,6 +581,28 @@
       gap: .6rem;
     }
 
+    .sisters-sticker-wrap {
+      margin-bottom: .75rem;
+    }
+    .sisters-sticker {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: linear-gradient(135deg, #fff1f5 0%, #ffe4ec 100%);
+      color: #9f1239;
+      border: 1.5px solid #fda4af;
+      outline: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: .34rem .9rem;
+      font-family: var(--ff-s);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      box-shadow: 0 4px 14px rgba(159, 18, 57, 0.14);
+      transform: rotate(-1.5deg);
+    }
+
     h1.display {
       font-family: var(--ff-d);
       font-weight: 300;
