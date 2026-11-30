@@ -14,7 +14,7 @@
   const LEGACY_DB_KEY = 'sumiyati_students_db_v2';
   const SESSION_KEY = 'sumiyati_current_student_session_v3';
   const ADMIN_SESSION_KEY = 'sumiyati_admin_session_v3';
-  const CUSTOM_ADMIN_HASH_KEY = 'sumiyati_admin_custom_hash_v3';
+  const CUSTOM_ADMIN_HASH_KEY = 'sumiyati_admin_custom_hash_v4';
   const SUPABASE_CFG_KEY = 'sumiyati_supabase_config';
   const UNLOCK_KEY = 'sumiyati_pretajweed_unlock_sig_v3';
   const COMPLETED_KEY = 'sumiyati_completed_pretajweed_classes';
@@ -28,7 +28,7 @@
   const LOCKOUT_DURATION_MS = 5 * 60 * 1000; // 5 minutes
 
   // Salted SHA-256 hashes (no plaintext secrets in source code)
-  const DEFAULT_ADMIN_HASH = '13e26345b0d57f0321d6603212d4b55c126c277878109a6bcd86c8448a892aac';
+  const DEFAULT_ADMIN_HASH = 'cbda7e176160d37f5a3f1bfaf01e1866c5e3d5191451b316d2f406e4f08d9fbe';
   const VALID_MASTER_CODE_HASHES = [
     '36f3d8b12e2566e400b026811bc9e61976d6a7d9bc4dc5cc284fdaa2fc9f02a3',
     '88e71af1ce5b23790179b27fd7260cd86b2a02280f1802e620abdafea5703710'
