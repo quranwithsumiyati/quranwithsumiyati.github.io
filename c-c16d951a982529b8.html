@@ -521,7 +521,7 @@
         <span class="brand-name">Hasil Evaluasi &amp; Sertifikat · Sumiyati</span>
       </div>
       <div class="course-nav-actions">
-        <button type="button" class="btn btn-primary" style="padding:.45rem 1rem;font-size:.75rem;" onclick="window.print()">
+        <button type="button" id="navDownloadBtn" class="btn btn-primary" style="padding:.45rem 1rem;font-size:.75rem;" onclick="window.print()">
           🖨️ Download / Print PDF
         </button>
       </div>
@@ -560,7 +560,7 @@
         </div>
         <div id="certAdminLoginError" style="font-size:.8rem;color:#b91c1c;margin-bottom:.75rem;min-height:1.1rem;"></div>
         <button type="submit" class="btn btn-primary" style="width:100%;">
-          Buka Pembuat Sertifikat →
+          Login
         </button>
       </form>
     </div>
@@ -888,6 +888,8 @@ COURSE</div>
         errEl.textContent = '';
         document.getElementById('certAuthGate').style.display = 'none';
         document.getElementById('certMainWorkspace').style.display = '';
+        const dlBtn = document.getElementById('navDownloadBtn');
+        if (dlBtn) dlBtn.style.display = '';
         populateStudentDropdown();
       } else if (res.error === 'rate_limited') {
         errEl.textContent = `Terlalu banyak percobaan. Coba lagi dalam ${res.waitSeconds} detik.`;
@@ -1087,6 +1089,8 @@ COURSE</div>
         // Require Instructor authentication before allowing access to Certificate Editor
         document.getElementById('certMainWorkspace').style.display = 'none';
         document.getElementById('certAuthGate').style.display = 'block';
+        const dlBtn = document.getElementById('navDownloadBtn');
+        if (dlBtn) dlBtn.style.display = 'none';
       }
 
       if (qs.get('rcourse')) document.getElementById('inpRightCourseTitle').value = qs.get('rcourse');
