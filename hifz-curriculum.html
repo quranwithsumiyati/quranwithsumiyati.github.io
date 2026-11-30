@@ -3645,29 +3645,97 @@
       }, 1800);
     }
 
+    let preparedReceipt = { file: null, promise: null, data: null };
+
+    function prepareReceiptFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+          const rawBase64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+          const fallback = {
+            fileName: file.name,
+            mimeType: file.type || 'image/jpeg',
+            fileBase64: rawBase64 || null
+          };
+          const isCompressibleImg = /^image\/(jpeg|jpg|png|webp)$/i.test(file.type || '');
+          if (!isCompressibleImg || !dataUrl) {
+            resolve(fallback);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX_DIM = 1200;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > MAX_DIM || h > MAX_DIM) {
+                const ratio = Math.min(MAX_DIM / w, MAX_DIM / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressedUrl = canvas.toDataURL('image/jpeg', 0.75);
+              const compressedBase64 = compressedUrl.includes(',') ? compressedUrl.split(',')[1] : '';
+              if (compressedBase64 && (!rawBase64 || compressedBase64.length < rawBase64.length)) {
+                const jpgName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+                resolve({ fileName: jpgName, mimeType: 'image/jpeg', fileBase64: compressedBase64 });
+              } else {
+                resolve(fallback);
+              }
+            } catch (e) {
+              resolve(fallback);
+            }
+          };
+          img.onerror = () => resolve(fallback);
+          img.src = dataUrl;
+        };
+        reader.onerror = () => resolve({ fileName: file.name, mimeType: file.type || 'image/jpeg', fileBase64: null });
+        reader.readAsDataURL(file);
+      });
+    }
+
     function handleReceiptFileChange(input) {
       const promptEl = document.getElementById('receiptFilePrompt');
       const prevEl = document.getElementById('receiptFilePreview');
       const nameEl = document.getElementById('receiptFileName');
       if (input.files && input.files[0]) {
         const f = input.files[0];
+        if (f.size > 10 * 1024 * 1024) {
+          alert(activeModalLang === 'id' ? 'Ukuran file terlalu besar (maks. 10 MB).' : 'File is too large (max 10 MB).');
+          clearReceiptFile();
+          return;
+        }
         const sizeKb = Math.round(f.size / 1024);
         if (nameEl) nameEl.textContent = f.name + ' (' + (sizeKb > 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB') + ')';
         if (promptEl) promptEl.style.display = 'none';
         if (prevEl) prevEl.style.display = 'inline-flex';
+        // Pre-compress & encode immediately while the student finishes the form
+        const p = prepareReceiptFile(f);
+        preparedReceipt = { file: f, promise: p, data: null };
+        p.then((res) => {
+          if (preparedReceipt.file === f) preparedReceipt.data = res;
+        });
       }
     }
 
     function clearReceiptFile() {
       const input = document.getElementById('payReceiptFile');
       if (input) input.value = '';
+      preparedReceipt = { file: null, promise: null, data: null };
       const promptEl = document.getElementById('receiptFilePrompt');
       const prevEl = document.getElementById('receiptFilePreview');
       if (promptEl) promptEl.style.display = 'flex';
       if (prevEl) prevEl.style.display = 'none';
     }
 
-    async function confirmPaymentViaWhatsApp() {
+    function confirmPaymentViaWhatsApp() {
       const isId = activeModalLang === 'id';
       const nameInput = document.getElementById('payStudentName');
       const emailInput = document.getElementById('payStudentEmail');
@@ -3715,97 +3783,85 @@
           `💰 *Fee:* ${courseFee}\n\n` +
           `My registration data is saved in your system. Here is my payment receipt:`;
 
-      if (btn) {
-        btn.disabled = true;
-        btn.style.opacity = '0.75';
-        btn.innerHTML = isId ? '<span>⏳ Menyimpan data & membuka WhatsApp...</span>' : '<span>⏳ Saving data & opening WhatsApp...</span>';
-      }
-      if (statusMsg) {
-        statusMsg.style.display = 'block';
-        statusMsg.style.background = '#eff6ff';
-        statusMsg.style.color = '#1d4ed8';
-        statusMsg.textContent = isId ? '⏳ Mengirim data ke Google Sheet & membuka WhatsApp...' : '⏳ Sending data to Google Sheets & opening WhatsApp...';
-      }
-
-      let fileBase64 = null, fileName = null, mimeType = null;
-      if (fileInput && fileInput.files && fileInput.files[0]) {
-        const file = fileInput.files[0];
-        if (file.size > 10 * 1024 * 1024) {
-          alert(isId ? 'Ukuran file terlalu besar (maks. 10 MB).' : 'File is too large (max 10 MB).');
-          if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
-          return;
-        }
-        fileName = file.name;
-        mimeType = file.type || 'image/jpeg';
-        try {
-          fileBase64 = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              const res = reader.result;
-              resolve(typeof res === 'string' && res.includes(',') ? res.split(',')[1] : res);
-            };
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-        } catch (e) { console.warn('Could not read file as base64', e); }
-      }
-
-      const payload = {
-        name: studentName, email: studentEmail, whatsapp: studentWa,
-        course: courseName, method: methodLabel, amount: courseFee,
-        fileName: fileName, mimeType: mimeType, fileBase64: fileBase64
-      };
-
-      let savedOk = false, receiptUrl = '';
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST', redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const text = await res.text();
-        try {
-          const json = JSON.parse(text);
-          if (json && json.status === 'success') {
-            savedOk = true;
-            if (json.receiptUrl && json.receiptUrl !== 'No file attached') receiptUrl = json.receiptUrl;
-          }
-        } catch (e) {}
-      } catch (err) { console.warn('Apps Script submission error:', err); }
-
       if (typeof gtag === 'function') {
         gtag('event', 'generate_lead', { course_name: courseName, payment_type: methodLabel, currency: 'IDR', value: tier.feeNum });
       }
 
-      const finalWaMsg = receiptUrl ? waMsg + '\n📎 ' + receiptUrl : waMsg;
-      const waUrl = 'https://wa.me/6285890061540?text=' + encodeURIComponent(finalWaMsg);
+      // Open WhatsApp IMMEDIATELY on tap (0ms delay, never blocked by mobile popup blockers)
+      const waUrl = 'https://wa.me/6285890061540?text=' + encodeURIComponent(waMsg);
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       if (btn) {
         btn.disabled = false;
         btn.style.opacity = '1';
-        if (savedOk) {
-          btn.innerHTML = isId ? '<span>✅ Data Tersimpan! Buka WhatsApp</span>' : '<span>✅ Data Saved! Open WhatsApp</span>';
-          btn.onclick = function() { window.open(waUrl, '_blank', 'noopener,noreferrer'); };
-        } else {
-          btn.innerHTML = isId ? '<span>📲 Kirim Konfirmasi via WhatsApp →</span>' : '<span>📲 Send Confirmation via WhatsApp →</span>';
-        }
+        btn.innerHTML = isId
+          ? '<span>✅ WhatsApp Terbuka · Buka Lagi →</span>'
+          : '<span>✅ WhatsApp Opened · Open Again →</span>';
+        btn.onclick = function() { window.open(waUrl, '_blank', 'noopener,noreferrer'); };
       }
+
       if (statusMsg) {
-        if (savedOk) {
-          statusMsg.style.background = '#ecfdf5';
-          statusMsg.style.color = '#047857';
-          statusMsg.textContent = isId
-            ? '✅ Data pendaftaran & bukti transfer telah tersimpan di Google Sheet Ustadzah! Jika WhatsApp belum terbuka otomatis, klik tombol di atas.'
-            : '✅ Registration & receipt saved to Google Sheets! If WhatsApp did not open automatically, click the button above.';
-        } else {
-          statusMsg.style.background = '#fffbeb';
-          statusMsg.style.color = '#92400e';
-          statusMsg.textContent = isId
-            ? '⚠️ Koneksi ke Google Sheet tertunda. Silakan tetap kirim bukti transfer via WhatsApp di atas agar pendaftaran Anda diproses.'
-            : '⚠️ Could not confirm Google Sheets save. Please send your payment proof via WhatsApp above so your enrollment is confirmed.';
-        }
+        statusMsg.style.display = 'block';
+        statusMsg.style.background = '#eff6ff';
+        statusMsg.style.color = '#1d4ed8';
+        statusMsg.textContent = isId
+          ? '✅ WhatsApp terbuka! Menyimpan data & bukti transfer ke Google Sheet di latar belakang...'
+          : '✅ WhatsApp opened! Saving your registration & receipt to Google Sheets in the background...';
       }
+
+      // Upload compressed receipt + registration to Google Sheets / Drive in the background
+      const selectedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      (async function uploadInBackground() {
+        let receipt = { fileName: null, mimeType: null, fileBase64: null };
+        if (selectedFile) {
+          if (preparedReceipt.file === selectedFile && preparedReceipt.data) {
+            receipt = preparedReceipt.data;
+          } else if (preparedReceipt.file === selectedFile && preparedReceipt.promise) {
+            receipt = await preparedReceipt.promise;
+          } else {
+            receipt = await prepareReceiptFile(selectedFile);
+          }
+        }
+
+        const payload = {
+          name: studentName, email: studentEmail, whatsapp: studentWa,
+          course: courseName, method: methodLabel, amount: courseFee,
+          fileName: receipt.fileName, mimeType: receipt.mimeType, fileBase64: receipt.fileBase64
+        };
+
+        const bodyStr = JSON.stringify(payload);
+        let savedOk = false;
+        try {
+          const fetchOpts = {
+            method: 'POST', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: bodyStr
+          };
+          if (bodyStr.length < 60000) fetchOpts.keepalive = true;
+          const res = await fetch(APPS_SCRIPT_URL, fetchOpts);
+          const text = await res.text();
+          try {
+            const json = JSON.parse(text);
+            if (json && json.status === 'success') savedOk = true;
+          } catch (e) {}
+        } catch (err) { console.warn('Apps Script submission error:', err); }
+
+        if (statusMsg) {
+          if (savedOk) {
+            statusMsg.style.background = '#ecfdf5';
+            statusMsg.style.color = '#047857';
+            statusMsg.textContent = isId
+              ? '✅ Data pendaftaran & bukti transfer telah tersimpan di Google Sheet Ustadzah!'
+              : '✅ Registration & receipt saved to Google Sheets!';
+          } else {
+            statusMsg.style.background = '#fffbeb';
+            statusMsg.style.color = '#92400e';
+            statusMsg.textContent = isId
+              ? '⚠️ Koneksi ke Google Sheet tertunda. Pastikan Anda juga mengirim bukti transfer via WhatsApp di atas.'
+              : '⚠️ Could not confirm Google Sheets save. Please make sure you also send your payment proof via WhatsApp above.';
+          }
+        }
+      })();
     }
 
     document.addEventListener('keydown', function(e) {
