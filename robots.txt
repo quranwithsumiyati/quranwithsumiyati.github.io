@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /certificate.html
 
 Sitemap: https://quranwithsumiyati.com/sitemap.xml
