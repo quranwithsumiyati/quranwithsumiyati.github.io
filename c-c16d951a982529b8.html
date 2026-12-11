@@ -1207,15 +1207,46 @@ COURSE</div>
           const prevShellW = shell ? shell.style.width : '';
           const prevShellH = shell ? shell.style.height : '';
           sheet.style.transform = 'none';
-          if (shell) { shell.style.width = '794px'; shell.style.height = '1123px'; }
+          if (shell) { shell.style.width = '794px'; shell.style.height = 'auto'; }
 
-          await window.html2pdf().set({
+          const sheetH = Math.max(1123, sheet.scrollHeight || 1123);
+          const worker = window.html2pdf().set({
             margin: 0,
             filename: filename,
             image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 794, height: 1123, windowWidth: 794, scrollX: 0, scrollY: 0 },
-            jsPDF: { unit: 'px', format: [794, 1123], orientation: 'portrait', hotfixes: ['px_scaling'] }
-          }).from(sheet).save();
+            html2canvas: {
+              scale: 2,
+              useCORS: true,
+              backgroundColor: '#ffffff',
+              width: 794,
+              height: sheetH,
+              windowWidth: 794,
+              scrollX: 0,
+              scrollY: 0
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(sheet);
+
+          const canvas = await worker.toCanvas().get('canvas');
+          const pdf = await worker.toPdf().get('pdf');
+
+          // Guarantee strictly 1 single A4 page (never splits to page 2 on phone or PC)
+          while (pdf.internal.getNumberOfPages() > 1) {
+            pdf.deletePage(pdf.internal.getNumberOfPages());
+          }
+          pdf.setPage(1);
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+          const drawW = canvas.width * ratio;
+          const drawH = canvas.height * ratio;
+          const offsetX = (pageW - drawW) / 2;
+          const offsetY = (pageH - drawH) / 2;
+          const imgData = canvas.toDataURL('image/jpeg', 0.98);
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(0, 0, pageW, pageH, 'F');
+          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+          pdf.save(filename);
 
           sheet.style.transform = prevTransform;
           if (shell) { shell.style.width = prevShellW; shell.style.height = prevShellH; }
