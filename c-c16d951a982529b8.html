@@ -1280,9 +1280,8 @@ COURSE</div>
       saveLocalCertRecord(rec);
       const name = rec.studentName || 'Murid';
       const ket = rec.predicate || 'Mumtaz';
-      const shareUrl = getShareableCertificateUrl();
-      const verifyUrl = `https://quranwithsumiyati.com/verify.html?id=${encodeURIComponent(rec.id)}`;
-      const msg = `Assalamu'alaikum ${name}, alhamdulillah berikut adalah Hasil Evaluasi & Sertifikat pembelajaran Al-Qur'an Anda bersama Ustadzah Sumiyati (Predikat: ${ket} · ID: ${rec.id}):\n\n🎓 Lihat & Unduh PDF Sertifikat:\n${shareUrl}\n\n🛡️ Verifikasi Keaslian Sertifikat:\n${verifyUrl}\n\nSemoga menjadi motivasi untuk selalu berinteraksi dengan Al-Qur'an. Barakallahu fiikum! — Ustadzah Sumiyati`;
+      const shortLink = `https://quranwithsumiyati.com/verify.html?id=${encodeURIComponent(rec.id)}`;
+      const msg = `Assalamu'alaikum ${name}, alhamdulillah berikut adalah Hasil Evaluasi & Sertifikat pembelajaran Al-Qur'an Anda bersama Ustadzah Sumiyati (Predikat: ${ket} · ID: ${rec.id}):\n\n🎓 Lihat, Verifikasi & Unduh PDF Sertifikat:\n${shortLink}\n\nSemoga menjadi motivasi untuk selalu berinteraksi dengan Al-Qur'an. Barakallahu fiikum! — Ustadzah Sumiyati`;
       const phoneClean = activeStudentPhone ? activeStudentPhone.replace(/[^0-9]/g, '') : '';
       const waUrl = phoneClean
         ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`

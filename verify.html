@@ -14,6 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" />
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <style>
     :root {
       --bg: #f8faf8;
@@ -518,11 +519,17 @@
             <div class="v-metric-val" id="mAttVal">100%</div>
           </div>
         </div>
+        <div style="margin-top:.95rem;display:flex;justify-content:center;">
+          <button type="button" id="verifyDownloadPdfBtn" class="v-btn" style="width:100%;max-width:340px;" onclick="downloadVerifiedPdf(this)">
+            <span class="lang-en">⬇️ Download Certificate PDF</span>
+            <span class="lang-id">⬇️ Unduh PDF Sertifikat</span>
+          </button>
+        </div>
       </div>
 
       <!-- Full Official Certificate View -->
       <div class="v-cert-stage">
-        <div class="v-cert-paper">
+        <div class="v-cert-paper" id="verifiedCertPaper">
           <div class="vc-top">
             <div class="vc-brand-left">
               <img src="sumiyati-logo.png?v=4" alt="Quran with Sumiyati Logo" />
@@ -674,6 +681,62 @@
     function closeVerifyModal() {
       document.getElementById('verifyModalOverlay').classList.remove('active');
       document.body.style.overflow = '';
+    }
+
+    async function downloadVerifiedPdf(btn) {
+      if (!lastFoundCert) return;
+      const paper = document.getElementById('verifiedCertPaper');
+      if (!paper) return;
+      const safeName = (lastFoundCert.studentName || 'Murid').replace(/[\\/:*?"<>|]+/g, '').trim();
+      const filename = `Sertifikat - ${safeName} (${lastFoundCert.id}).pdf`;
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = currentLang === 'id' ? '⏳ Menyiapkan PDF...' : '⏳ Downloading PDF...';
+      }
+      if (typeof window.html2pdf === 'function') {
+        try {
+          const prevW = paper.style.width;
+          const prevMaxW = paper.style.maxWidth;
+          paper.style.width = '760px';
+          paper.style.maxWidth = '760px';
+          const captureH = Math.max(1070, paper.scrollHeight || 1070);
+          const worker = window.html2pdf().set({
+            margin: 0,
+            filename: filename,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 760, height: captureH, windowWidth: 760, scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+          }).from(paper);
+          const canvas = await worker.toCanvas().get('canvas');
+          const pdf = await worker.toPdf().get('pdf');
+          while (pdf.internal.getNumberOfPages() > 1) {
+            pdf.deletePage(pdf.internal.getNumberOfPages());
+          }
+          pdf.setPage(1);
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+          const drawW = canvas.width * ratio;
+          const drawH = canvas.height * ratio;
+          pdf.setFillColor(255, 255, 255);
+          pdf.rect(0, 0, pageW, pageH, 'F');
+          pdf.addImage(canvas.toDataURL('image/jpeg', 0.98), 'JPEG', (pageW - drawW) / 2, (pageH - drawH) / 2, drawW, drawH, undefined, 'FAST');
+          pdf.save(filename);
+          paper.style.width = prevW;
+          paper.style.maxWidth = prevMaxW;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = currentLang === 'id' ? '✅ PDF Terunduh!' : '✅ PDF Downloaded!';
+            setTimeout(() => { btn.innerHTML = origHtml; }, 2200);
+          }
+          return;
+        } catch (err) {
+          console.warn('verify html2pdf error:', err);
+        }
+      }
+      if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      window.print();
     }
 
     const CERT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5wRwjfQjP5O7Vkn-BPGVnzpURcRdzH_PEcNgnHEwV-E2y0o-vXRrEw93rLdeV_eqV/exec';
