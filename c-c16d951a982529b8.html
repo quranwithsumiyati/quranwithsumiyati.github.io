@@ -688,8 +688,8 @@
         <button type="button" class="btn btn-primary" style="width:100%;" onclick="window.print()">
           🖨️ Download / Cetak PDF Sekarang
         </button>
-        <button type="button" class="btn btn-secondary" style="width:100%;" onclick="exportCertificateRegistry()">
-          💾 Simpan &amp; Unduh certificates.json
+        <button type="button" id="btnRegisterSheet" class="btn btn-secondary" style="width:100%;" onclick="registerCertificateToSheet()">
+          ☁️ Simpan ke Google Sheet (Aktifkan Verifikasi)
         </button>
         <button type="button" class="btn btn-secondary" style="width:100%;" onclick="openVerifyPreview()">
           🔍 Cek di Halaman Verifikasi →
@@ -1196,34 +1196,49 @@ COURSE</div>
       } catch (e) {}
     }
 
-    async function exportCertificateRegistry() {
+    const CERT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5wRwjfQjP5O7Vkn-BPGVnzpURcRdzH_PEcNgnHEwV-E2y0o-vXRrEw93rLdeV_eqV/exec';
+
+    async function registerCertificateToSheet() {
       const rec = buildCurrentCertRecord();
       saveLocalCertRecord(rec);
-      let merged = {};
-      try {
-        const res = await fetch('certificates.json?v=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) merged = await res.json();
-      } catch (e) {}
-      try {
-        const raw = localStorage.getItem('sumiyati_issued_certs');
-        if (raw) Object.assign(merged, JSON.parse(raw));
-      } catch (e) {}
-      merged[rec.id] = rec;
-
-      const blob = new Blob([JSON.stringify(merged, null, 2) + '\n'], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'certificates.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
+      const btn = document.getElementById('btnRegisterSheet');
       const st = document.getElementById('certExportStatus');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Menyimpan ke Google Sheet...'; }
       if (st) {
         st.style.display = 'block';
-        st.textContent = '✅ Tersimpan! ID ' + rec.id + ' siap diverifikasi. Upload certificates.json yang terunduh ke GitHub agar aktif di semua perangkat.';
+        st.style.background = '#eff6ff';
+        st.style.color = '#1d4ed8';
+        st.style.borderColor = '#bfdbfe';
+        st.textContent = '⏳ Mengirim data sertifikat ' + rec.id + ' ke Google Sheet...';
+      }
+      try {
+        const res = await fetch(CERT_APPS_SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: 'register_certificate' }, rec))
+        });
+        const text = await res.text();
+        const json = JSON.parse(text);
+        if (json && json.status === 'success') {
+          if (st) {
+            st.style.background = '#ecfdf5';
+            st.style.color = '#065f46';
+            st.style.borderColor = '#a7f3d0';
+            st.textContent = '✅ Tersimpan di Google Sheet! ID ' + rec.id + ' sekarang aktif untuk verifikasi online di quranwithsumiyati.com/verify.html.';
+          }
+        } else {
+          throw new Error((json && json.message) || 'Unexpected response');
+        }
+      } catch (err) {
+        if (st) {
+          st.style.background = '#fffbeb';
+          st.style.color = '#92400e';
+          st.style.borderColor = '#fde68a';
+          st.textContent = '⚠️ Tersimpan di browser lokal, tetapi Google Sheet belum merespons (pastikan Apps Script v5 sudah di-deploy).';
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ Simpan ke Google Sheet (Aktifkan Verifikasi)'; }
       }
     }
 

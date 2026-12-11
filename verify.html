@@ -676,18 +676,64 @@
       document.body.style.overflow = '';
     }
 
+    const CERT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5wRwjfQjP5O7Vkn-BPGVnzpURcRdzH_PEcNgnHEwV-E2y0o-vXRrEw93rLdeV_eqV/exec';
+
     async function verifyById(rawId) {
       const errBox = document.getElementById('verifyErrorBox');
       errBox.classList.remove('show');
       const id = String(rawId || '').trim().toUpperCase().replace(/^ID:\s*/i, '');
       if (!id) return;
 
-      if (!Object.keys(certRegistry).length) {
-        await loadRegistry();
+      const submitBtn = document.querySelector('.v-btn');
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = currentLang === 'id' ? '⏳ Memeriksa...' : '⏳ Verifying...';
       }
 
-      const cert = certRegistry[id];
-      if (!cert || String(cert.status || '').toLowerCase() === 'revoked') {
+      let cert = null;
+      let revoked = false;
+
+      // 1. Live lookup from Google Sheets Apps Script (primary real-time source)
+      try {
+        const res = await fetch(CERT_APPS_SCRIPT_URL + '?action=verify_certificate&id=' + encodeURIComponent(id), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (res.ok) {
+          const text = await res.text();
+          if (text.trim().startsWith('{')) {
+            const json = JSON.parse(text);
+            if (json && json.status === 'found' && json.certificate) {
+              cert = json.certificate;
+            } else if (json && json.status === 'revoked') {
+              revoked = true;
+            }
+          }
+        }
+      } catch (e) {}
+
+      // 2. Fallback to certificates.json / local browser preview if not found or offline
+      if (!cert && !revoked) {
+        if (!Object.keys(certRegistry).length) {
+          await loadRegistry();
+        }
+        const localCert = certRegistry[id];
+        if (localCert) {
+          if (String(localCert.status || '').toLowerCase() === 'revoked') {
+            revoked = true;
+          } else {
+            cert = localCert;
+          }
+        }
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origBtnHtml;
+      }
+
+      if (!cert || revoked) {
         errBox.innerHTML = currentLang === 'id'
           ? `<strong>❌ Sertifikat Tidak Ditemukan:</strong> ID <code>${id}</code> tidak terdaftar atau telah dicabut. Pastikan penulisan ID sesuai dengan yang tertera di sertifikat (contoh: <code>SQ-2026-001</code>).`
           : `<strong>❌ Certificate Not Found:</strong> ID <code>${id}</code> is not registered or has been revoked. Please double-check the ID printed on the certificate (e.g., <code>SQ-2026-001</code>).`;
