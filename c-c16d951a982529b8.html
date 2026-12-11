@@ -996,10 +996,6 @@ COURSE</div>
           adviceBox.style.display = 'none';
         }
       }
-
-      const shortHash = Array.from(name).reduce((acc, c) => ((acc << 5) - acc + c.charCodeAt(0)) | 0, 0);
-      const codeNum = String(Math.abs(shortHash) % 9000 + 1000);
-      document.getElementById('outCertCode').textContent = `ID: SQ-2026-${codeNum}`;
     }
 
     function populateStudentDropdown() {
