@@ -1,0 +1,24 @@
+{
+  "SQ-2026-001": {
+    "id": "SQ-2026-001",
+    "status": "Verified",
+    "passed": true,
+    "studentName": "Hafni Fajria",
+    "rightCourseTitle": "QURAN COURSE",
+    "programLine": "Program Kelas Pra-Tajwid & Tahsin Al-Qur'an bersama Ustadzah Sumiyati",
+    "capaian": "Kelas Pra-Tajwid (Kelas 01–18)",
+    "attendance": "100%",
+    "evalType": "Telah mengikuti evaluasi akhir dengan hasil sebagai berikut:",
+    "col1Label": "Bacaan",
+    "score1": "85",
+    "col2Label": "Hafalan",
+    "score2": "79",
+    "score": "82",
+    "predicate": "Jayyid",
+    "closingText": "Demikian laporan hasil evaluasi ini disampaikan, semoga bisa menjadi motivasi untuk selalu berinteraksi dengan Al-Qur’an.",
+    "advice": "Teruslah istiqamah memperbaiki bacaan dan meluangkan waktu terbaik setiap hari bersama Al-Qur'an. Semoga Allah memberkahi setiap huruf yang dilantunkan.",
+    "city": "Indonesia",
+    "date": "21 Juni 2026",
+    "instructorName": "Sumiyati, SE, MS"
+  }
+}

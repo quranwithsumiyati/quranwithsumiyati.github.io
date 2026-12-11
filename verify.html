@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Verify Certificate · Quran with Sumiyati</title>
+  <meta name="description" content="Official Certificate Verification Portal for Quran with Sumiyati. Enter a Student / Certificate ID to verify authenticity, study record, pass status, and view the official certificate." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#1e4a35" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="canonical" href="https://quranwithsumiyati.com/verify.html" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" />
+  <style>
+    :root {
+      --bg: #f8faf8;
+      --card: #ffffff;
+      --green: #1e4a35;
+      --green-dark: #153727;
+      --gold: #b8860b;
+      --gold-soft: #fffbeb;
+      --fg: #0f172a;
+      --sub: #475569;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ff-d: 'Fraunces', Georgia, serif;
+      --ff-b: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--ff-b);
+      background:
+        radial-gradient(55% 45% at 85% 10%, rgba(184, 134, 11, 0.08) 0%, transparent 70%),
+        radial-gradient(50% 45% at 15% 85%, rgba(30, 74, 53, 0.08) 0%, transparent 70%),
+        var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+    }
+    body.lang-en .lang-id { display: none !important; }
+    body.lang-id .lang-en { display: none !important; }
+
+    /* Top Header */
+    .v-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: .65rem 1rem;
+    }
+    .v-nav-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .v-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      color: var(--green);
+    }
+    .v-brand img { width: 38px; height: 38px; object-fit: contain; }
+    .v-brand-title { font-family: var(--ff-d); font-size: 1rem; font-weight: 600; line-height: 1.2; }
+    .v-brand-sub { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--gold); }
+    .v-nav-right { display: flex; align-items: center; gap: .6rem; }
+    .v-lang-switch {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .v-lang-btn {
+      font-family: var(--ff-b);
+      font-size: .74rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      padding: .34rem .75rem;
+      border-radius: 99px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .v-lang-btn.active { background: var(--green); color: #ffffff; }
+
+    /* Main Verification Card */
+    .v-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 1rem 3.5rem;
+    }
+    .v-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid rgba(30, 74, 53, 0.18);
+      border-top: 4px solid var(--green);
+      border-radius: 20px;
+      padding: 2.25rem 2rem;
+      box-shadow: 0 20px 50px -18px rgba(15, 23, 42, 0.14);
+      text-align: center;
+    }
+    .v-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: rgba(30, 74, 53, 0.08);
+      border: 1px solid rgba(30, 74, 53, 0.2);
+      color: var(--green);
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      padding: .32rem .85rem;
+      border-radius: 99px;
+      margin-bottom: 1rem;
+    }
+    .v-title {
+      font-family: var(--ff-d);
+      font-size: clamp(1.55rem, 3.8vw, 2.05rem);
+      font-weight: 600;
+      color: var(--fg);
+      margin-bottom: .55rem;
+      line-height: 1.2;
+    }
+    .v-desc {
+      font-size: .9rem;
+      color: var(--sub);
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+    }
+    .v-form {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      text-align: left;
+    }
+    .v-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--fg);
+      letter-spacing: .02em;
+    }
+    .v-input-row {
+      display: flex;
+      gap: .6rem;
+    }
+    .v-input {
+      flex: 1;
+      min-height: 48px;
+      padding: .7rem 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: var(--fg);
+      text-transform: uppercase;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .v-input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(30, 74, 53, 0.14);
+    }
+    .v-btn {
+      min-height: 48px;
+      padding: .75rem 1.4rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green) 0%, #2d6a4f 100%);
+      color: #ffffff;
+      font-family: var(--ff-b);
+      font-size: .88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .v-btn:hover { box-shadow: 0 8px 20px rgba(30, 74, 53, 0.25); transform: translateY(-1px); }
+    .v-hint {
+      font-size: .76rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: .25rem;
+    }
+    .v-error {
+      display: none;
+      margin-top: 1rem;
+      padding: .85rem 1rem;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: .84rem;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .v-error.show { display: block; }
+
+    /* Verified Popup Modal */
+    .v-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .v-modal-overlay.active { display: flex; }
+    .v-modal {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      max-height: 93vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(30, 74, 53, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+      padding: 1.5rem;
+    }
+    .v-modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 5;
+    }
+    .v-modal-close:hover { background: var(--green); color: #ffffff; border-color: var(--green); }
+
+    .v-summary-box {
+      background: linear-gradient(135deg, #ecfdf5 0%, #f8faf8 100%);
+      border: 1.5px solid #a7f3d0;
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+      clear: right;
+    }
+    .v-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: var(--green);
+      color: #ffffff;
+      font-size: .74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: .3rem .8rem;
+      border-radius: 99px;
+      margin-bottom: .6rem;
+    }
+    .v-verdict {
+      font-size: .92rem;
+      color: #064e3b;
+      line-height: 1.6;
+      margin-bottom: .85rem;
+    }
+    .v-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .55rem;
+    }
+    .v-metric {
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 10px;
+      padding: .55rem .65rem;
+      text-align: center;
+    }
+    .v-metric-lbl { font-size: .68rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .v-metric-val { font-size: .95rem; font-weight: 800; color: var(--green); margin-top: .15rem; }
+
+    /* Rendered Full Official Certificate Inside Popup */
+    .v-cert-stage {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .v-cert-paper {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      padding: 28px 32px 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      color: #111111;
+    }
+    .vc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .vc-brand-left { display: flex; align-items: center; gap: 10px; }
+    .vc-brand-left img { width: 62px; height: 62px; object-fit: contain; }
+    .vc-brand-left-text { font-size: 11px; font-weight: 800; letter-spacing: .05em; line-height: 1.3; color: #111; }
+    .vc-brand-right { display: flex; align-items: center; gap: 12px; }
+    .vc-divider { width: 1.5px; height: 42px; background: #222; }
+    .vc-course-title { font-size: 13px; font-weight: 800; letter-spacing: .06em; line-height: 1.25; white-space: pre-line; text-transform: uppercase; }
+    .vc-heading {
+      text-align: center;
+      font-size: clamp(1.35rem, 3vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: .04em;
+      margin: 6px 0 14px;
+    }
+    .vc-green-box {
+      position: relative;
+      overflow: hidden;
+      border: 1.6px solid #2d6a4f;
+      padding: 24px 28px 22px;
+    }
+    .vc-green-box > :not(.vc-watermark) { position: relative; z-index: 1; }
+    .vc-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 300px;
+      height: 300px;
+      object-fit: contain;
+      opacity: 0.085;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .vc-intro { font-size: 13.5px; line-height: 1.55; margin-bottom: 14px; }
+    .vc-info-tbl { margin: 0 auto 16px 24px; border-collapse: collapse; }
+    .vc-info-tbl td { padding: 2px 4px; font-size: 14.5px; font-weight: 700; vertical-align: top; }
+    .vc-score-tbl {
+      width: 100%;
+      max-width: 420px;
+      margin: 12px auto 14px;
+      border-collapse: collapse;
+      border: 1.3px solid #222;
+      text-align: center;
+    }
+    .vc-score-tbl th, .vc-score-tbl td { border: 1.1px solid #222; padding: 8px 12px; }
+    .vc-score-tbl th { font-size: 13.5px; font-weight: 700; background: transparent; }
+    .vc-score-tbl td { font-size: 16px; font-weight: 800; }
+    .vc-closing { font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+    .vc-advice {
+      background: rgba(30, 74, 53, 0.04);
+      border: 1px solid rgba(30, 74, 53, 0.25);
+      border-left: 3.5px solid #b8860b;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .vc-meta-sign {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .vc-meta-tbl td { font-size: 12.5px; padding: 1px 4px; }
+    .vc-sign-box { text-align: center; min-width: 180px; }
+    .vc-sign-img { height: 52px; object-fit: contain; display: block; margin: 4px auto; }
+    .vc-sign-name { font-size: 13px; font-weight: 700; border-top: 1px solid #333; padding-top: 3px; }
+    .vc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #334155;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: .8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+    footer a { color: var(--green); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 600px) {
+      .v-card { padding: 1.65rem 1.2rem; }
+      .v-input-row { flex-direction: column; }
+      .v-metrics { grid-template-columns: repeat(2, 1fr); }
+      .v-cert-paper { padding: 18px 14px; }
+      .vc-green-box { padding: 16px 14px; }
+      .vc-info-tbl { margin-left: 0; }
+      .vc-watermark { width: 210px; height: 210px; }
+    }
+  </style>
+</head>
+<body class="lang-en">
+  <header class="v-nav">
+    <div class="v-nav-inner">
+      <a href="index.html" class="v-brand">
+        <img src="sumiyati-logo.png?v=5" alt="Quran with Sumiyati Logo" width="38" height="38" />
+        <div>
+          <div class="v-brand-sub">
+            <span class="lang-en">Official Verification</span>
+            <span class="lang-id">Verifikasi Resmi</span>
+          </div>
+          <div class="v-brand-title">Quran with Sumiyati</div>
+        </div>
+      </a>
+      <div class="v-nav-right">
+        <div class="v-lang-switch" role="group" aria-label="Language Switcher">
+          <button type="button" class="v-lang-btn active" data-lang="en" onclick="setVerifyLang('en')">EN</button>
+          <button type="button" class="v-lang-btn" data-lang="id" onclick="setVerifyLang('id')">ID</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="v-main">
+    <section class="v-card" aria-labelledby="verifyHeading">
+      <span class="v-pill">
+        <span aria-hidden="true">🛡️</span>
+        <span class="lang-en">Certificate Authenticity Portal</span>
+        <span class="lang-id">Portal Verifikasi Sertifikat</span>
+      </span>
+      <h1 class="v-title" id="verifyHeading">
+        <span class="lang-en">Verify a Student Certificate</span>
+        <span class="lang-id">Verifikasi Sertifikat Murid</span>
+      </h1>
+      <p class="v-desc">
+        <span class="lang-en">Enter the Student / Certificate ID printed at the bottom of the certificate to confirm study completion, pass status, final mark, and view the official certificate.</span>
+        <span class="lang-id">Masukkan Nomor ID Sertifikat yang tertera di bagian bawah sertifikat untuk memastikan keaslian, status kelulusan, nilai akhir, dan melihat sertifikat resminya.</span>
+      </p>
+
+      <form class="v-form" onsubmit="handleVerifySubmit(event)">
+        <label for="certIdInput" class="v-label">
+          <span class="lang-en">Certificate / Student ID</span>
+          <span class="lang-id">Nomor ID Sertifikat / Murid</span>
+        </label>
+        <div class="v-input-row">
+          <input type="text" id="certIdInput" class="v-input" placeholder="SQ-2026-001" autocomplete="off" required />
+          <button type="submit" class="v-btn">
+            <span class="lang-en">🔍 Verify</span>
+            <span class="lang-id">🔍 Verifikasi</span>
+          </button>
+        </div>
+        <div class="v-hint">
+          <span class="lang-en">Example ID format: <strong>SQ-2026-001</strong></span>
+          <span class="lang-id">Contoh format ID: <strong>SQ-2026-001</strong></span>
+        </div>
+      </form>
+
+      <div id="verifyErrorBox" class="v-error" role="alert"></div>
+    </section>
+  </main>
+
+  <!-- VERIFIED CERTIFICATE POPUP MODAL -->
+  <div id="verifyModalOverlay" class="v-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="verifyModalTitle" onclick="if(event.target===this)closeVerifyModal()">
+    <div class="v-modal">
+      <button type="button" class="v-modal-close" id="verifyModalCloseBtn" onclick="closeVerifyModal()" aria-label="Close">✕</button>
+
+      <div class="v-summary-box">
+        <span class="v-verified-badge" id="verifyModalTitle">
+          <span class="lang-en">✅ Official Certificate Verified</span>
+          <span class="lang-id">✅ Sertifikat Resmi Terverifikasi</span>
+        </span>
+        <p class="v-verdict" id="modalVerdictText"></p>
+        <div class="v-metrics">
+          <div class="v-metric">
+            <div class="v-metric-lbl"><span class="lang-en">Status</span><span class="lang-id">Status</span></div>
+            <div class="v-metric-val" id="mStatusVal">PASSED</div>
+          </div>
+          <div class="v-metric">
+            <div class="v-metric-lbl"><span class="lang-en">Final Mark</span><span class="lang-id">Nilai Akhir</span></div>
+            <div class="v-metric-val" id="mScoreVal">95 / 100</div>
+          </div>
+          <div class="v-metric">
+            <div class="v-metric-lbl"><span class="lang-en">Predicate</span><span class="lang-id">Predikat</span></div>
+            <div class="v-metric-val" id="mPredVal">Mumtaz</div>
+          </div>
+          <div class="v-metric">
+            <div class="v-metric-lbl"><span class="lang-en">Attendance</span><span class="lang-id">Kehadiran</span></div>
+            <div class="v-metric-val" id="mAttVal">100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Official Certificate View -->
+      <div class="v-cert-stage">
+        <div class="v-cert-paper">
+          <div class="vc-top">
+            <div class="vc-brand-left">
+              <img src="sumiyati-logo.png?v=4" alt="Quran with Sumiyati Logo" />
+              <div class="vc-brand-left-text">QUR'AN WITH<br/>SUMIYATI<br/>INDONESIA</div>
+            </div>
+            <div class="vc-brand-right">
+              <div class="vc-divider"></div>
+              <div class="vc-course-title" id="vcCourseTitle">TAJWEED COURSE</div>
+            </div>
+          </div>
+
+          <div class="vc-heading">HASIL EVALUASI</div>
+
+          <div class="vc-green-box">
+            <img src="sumiyati-logo.png?v=4" alt="" aria-hidden="true" class="vc-watermark" />
+            <p class="vc-intro"><span id="vcProgramLine"></span><br/>menerangkan bahwa:</p>
+            <table class="vc-info-tbl">
+              <tr><td>Nama</td><td>:</td><td id="vcStudentName"></td></tr>
+              <tr><td>Capaian</td><td>:</td><td id="vcCapaian"></td></tr>
+              <tr><td>Kehadiran</td><td>:</td><td id="vcAttendance"></td></tr>
+            </table>
+            <p class="vc-intro" id="vcEvalType"></p>
+            <table class="vc-score-tbl">
+              <thead><tr><th id="vcCol1Lbl">Bacaan</th><th id="vcCol2Lbl">Hafalan</th><th>Keterangan</th></tr></thead>
+              <tbody><tr><td id="vcScore1"></td><td id="vcScore2"></td><td id="vcPredicate"></td></tr></tbody>
+            </table>
+            <p class="vc-closing" id="vcClosingText"></p>
+            <div class="vc-advice" id="vcAdviceBox"></div>
+            <div class="vc-meta-sign">
+              <table class="vc-meta-tbl">
+                <tr><td>Dikeluarkan di</td><td>:</td><td id="vcCity"></td></tr>
+                <tr><td>Tertanggal</td><td>:</td><td id="vcDate"></td></tr>
+              </table>
+              <div class="vc-sign-box">
+                <div style="font-size:11.5px;color:#475569;">Mengetahui, Pengajar</div>
+                <img src="sumiyati-signature.png" alt="Tanda Tangan Sumiyati" class="vc-sign-img" />
+                <div class="vc-sign-name" id="vcInstructorName"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vc-footer">
+            <div><strong>Program Pembelajaran Al-Qur'an</strong> · Bersama Ustadzah Sumiyati · Indonesia</div>
+            <div>🌐 quranwithsumiyati.com · 📷 @quranwithsumiyati · ✉️ quranwithsumiyati@gmail.com · ✓ <strong id="vcCertId"></strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <a href="index.html">← <span class="lang-en">Back to Quran with Sumiyati</span><span class="lang-id">Kembali ke Quran with Sumiyati</span></a>
+  </footer>
+
+  <script>
+    let certRegistry = {};
+    let currentLang = 'en';
+    let lastFoundCert = null;
+
+    function setVerifyLang(lang) {
+      currentLang = (lang === 'id') ? 'id' : 'en';
+      document.body.classList.remove('lang-en', 'lang-id');
+      document.body.classList.add('lang-' + currentLang);
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('.v-lang-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === currentLang);
+      });
+      try { localStorage.setItem('sumiyati_lang', currentLang); } catch (e) {}
+      if (lastFoundCert && document.getElementById('verifyModalOverlay').classList.contains('active')) {
+        renderVerdict(lastFoundCert);
+      }
+    }
+
+    async function loadRegistry() {
+      const merged = {};
+      try {
+        const res = await fetch('certificates.json?v=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          Object.keys(data || {}).forEach(k => {
+            merged[k.trim().toUpperCase()] = data[k];
+          });
+        }
+      } catch (e) {}
+      try {
+        const localRaw = localStorage.getItem('sumiyati_issued_certs');
+        if (localRaw) {
+          const localData = JSON.parse(localRaw);
+          Object.keys(localData || {}).forEach(k => {
+            merged[k.trim().toUpperCase()] = localData[k];
+          });
+        }
+      } catch (e) {}
+      certRegistry = merged;
+    }
+
+    function renderVerdict(cert) {
+      const isId = currentLang === 'id';
+      const passed = cert.passed !== false;
+      const statusText = passed
+        ? (isId ? 'LULUS (PASSED)' : 'PASSED')
+        : (isId ? 'TIDAK LULUS' : 'NOT PASSED');
+      document.getElementById('mStatusVal').textContent = statusText;
+      document.getElementById('mScoreVal').textContent = (cert.score || '-') + ' / 100';
+      document.getElementById('mPredVal').textContent = cert.predicate || '-';
+      document.getElementById('mAttVal').textContent = cert.attendance || '-';
+
+      const verdictEl = document.getElementById('modalVerdictText');
+      if (isId) {
+        verdictEl.innerHTML = `Sertifikat ini menyatakan bahwa <strong>${cert.studentName}</strong> benar telah mengikuti <strong>${cert.capaian}</strong> bersama Ustadzah Sumiyati dan dinyatakan <strong>${passed ? 'LULUS' : 'BELUM LULUS'}</strong> dengan nilai akhir <strong>${cert.score}/100 (${cert.predicate})</strong> serta kehadiran <strong>${cert.attendance}</strong>.`;
+      } else {
+        verdictEl.innerHTML = `This confirms that <strong>${cert.studentName}</strong> officially studied <strong>${cert.capaian}</strong> with Ustadzah Sumiyati and <strong>${passed ? 'PASSED' : 'DID NOT PASS'}</strong> with a final mark of <strong>${cert.score}/100 (${cert.predicate})</strong> and <strong>${cert.attendance}</strong> attendance.`;
+      }
+    }
+
+    function openVerifyModal(cert) {
+      lastFoundCert = cert;
+      renderVerdict(cert);
+      document.getElementById('vcCourseTitle').textContent = cert.rightCourseTitle || 'QURAN COURSE';
+      document.getElementById('vcProgramLine').textContent = cert.programLine || '';
+      document.getElementById('vcStudentName').textContent = cert.studentName || '';
+      document.getElementById('vcCapaian').textContent = cert.capaian || '';
+      document.getElementById('vcAttendance').textContent = cert.attendance || '';
+      document.getElementById('vcEvalType').textContent = cert.evalType || '';
+      document.getElementById('vcCol1Lbl').textContent = cert.col1Label || 'Bacaan';
+      document.getElementById('vcCol2Lbl').textContent = cert.col2Label || 'Hafalan';
+      document.getElementById('vcScore1').textContent = cert.score1 || cert.score || '-';
+      document.getElementById('vcScore2').textContent = cert.score2 || '-';
+      document.getElementById('vcPredicate').textContent = cert.predicate || '';
+      document.getElementById('vcClosingText').textContent = cert.closingText || '';
+      const adviceEl = document.getElementById('vcAdviceBox');
+      if (cert.advice && cert.advice.trim()) {
+        adviceEl.style.display = 'block';
+        adviceEl.textContent = cert.advice;
+      } else {
+        adviceEl.style.display = 'none';
+      }
+      document.getElementById('vcCity').textContent = cert.city || 'Indonesia';
+      document.getElementById('vcDate').textContent = cert.date || '';
+      document.getElementById('vcInstructorName').textContent = cert.instructorName || 'Sumiyati, SE, MS';
+      document.getElementById('vcCertId').textContent = 'ID: ' + cert.id;
+
+      const overlay = document.getElementById('verifyModalOverlay');
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('verifyModalCloseBtn').focus();
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('verifyModalOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    async function verifyById(rawId) {
+      const errBox = document.getElementById('verifyErrorBox');
+      errBox.classList.remove('show');
+      const id = String(rawId || '').trim().toUpperCase().replace(/^ID:\s*/i, '');
+      if (!id) return;
+
+      if (!Object.keys(certRegistry).length) {
+        await loadRegistry();
+      }
+
+      const cert = certRegistry[id];
+      if (!cert || String(cert.status || '').toLowerCase() === 'revoked') {
+        errBox.innerHTML = currentLang === 'id'
+          ? `<strong>❌ Sertifikat Tidak Ditemukan:</strong> ID <code>${id}</code> tidak terdaftar atau telah dicabut. Pastikan penulisan ID sesuai dengan yang tertera di sertifikat (contoh: <code>SQ-2026-001</code>).`
+          : `<strong>❌ Certificate Not Found:</strong> ID <code>${id}</code> is not registered or has been revoked. Please double-check the ID printed on the certificate (e.g., <code>SQ-2026-001</code>).`;
+        errBox.classList.add('show');
+        return;
+      }
+
+      openVerifyModal(cert);
+    }
+
+    function handleVerifySubmit(e) {
+      e.preventDefault();
+      verifyById(document.getElementById('certIdInput').value);
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeVerifyModal();
+    });
+
+    (async function init() {
+      try {
+        const saved = localStorage.getItem('sumiyati_lang');
+        if (saved === 'id' || saved === 'en') setVerifyLang(saved);
+      } catch (e) {}
+      await loadRegistry();
+      const params = new URLSearchParams(window.location.search);
+      const qId = params.get('id');
+      if (qId) {
+        document.getElementById('certIdInput').value = qId.toUpperCase();
+        verifyById(qId);
+      }
+    })();
+  </script>
+</body>
+</html>
