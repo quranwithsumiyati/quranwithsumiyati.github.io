@@ -185,12 +185,33 @@
 
     /* Outer Green Border Box */
     .cert-green-box {
+      position: relative;
+      overflow: hidden;
       border: 1.6px solid #2d6a4f;
       padding: 36px 46px 34px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+    }
+    .cert-green-box > :not(.cert-pad-watermark) {
+      position: relative;
+      z-index: 1;
+    }
+    .cert-pad-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 390px;
+      height: 390px;
+      object-fit: contain;
+      opacity: 0.085;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .cert-intro-text {
@@ -244,7 +265,7 @@
     .cert-score-table th {
       font-size: 16.5px;
       font-weight: 700;
-      background: #ffffff;
+      background: transparent;
     }
     .cert-score-table td.score-val {
       font-size: 18.5px;
@@ -697,6 +718,8 @@ COURSE</div>
 
           <!-- Outer Green Border Box -->
           <div class="cert-green-box">
+            <!-- Centered Institutional Letterhead Watermark -->
+            <img src="sumiyati-logo.png?v=4" alt="" aria-hidden="true" class="cert-pad-watermark" />
             <div>
               <p class="cert-intro-text">
                 <span id="outProgramLine">Program Kelas Pra-Tajwid &amp; Tahsin Al-Qur'an bersama Ustadzah Sumiyati</span><br/>
