@@ -542,7 +542,7 @@
         <span class="brand-name">Hasil Evaluasi &amp; Sertifikat · Sumiyati</span>
       </div>
       <div class="course-nav-actions">
-        <button type="button" id="navDownloadBtn" class="btn btn-primary" style="padding:.45rem 1rem;font-size:.75rem;" onclick="window.print()">
+        <button type="button" id="navDownloadBtn" class="btn btn-primary" style="padding:.45rem 1rem;font-size:.75rem;" onclick="downloadIssuedCertificate()">
           🖨️ Download / Print PDF
         </button>
       </div>
@@ -685,7 +685,7 @@
       </div>
 
       <div style="display:flex;flex-direction:column;gap:.55rem;margin-top:1.1rem;">
-        <button type="button" class="btn btn-primary" style="width:100%;" onclick="window.print()">
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="downloadIssuedCertificate()">
           🖨️ Download / Cetak PDF Sekarang
         </button>
         <button type="button" id="btnRegisterSheet" class="btn btn-secondary" style="width:100%;" onclick="registerCertificateToSheet()">
@@ -1056,7 +1056,8 @@ COURSE</div>
         closing: document.getElementById('inpClosingText').value,
         city: document.getElementById('inpCity').value,
         date: document.getElementById('inpDate').value,
-        inst: document.getElementById('inpInstructorName').value
+        inst: document.getElementById('inpInstructorName').value,
+        cid: (document.getElementById('inpCertCode')?.value || 'SQ-2026-001').trim().toUpperCase()
       };
       const sig = window.SumiyatiAuth && SumiyatiAuth.signCertificateData
         ? SumiyatiAuth.signCertificateData(payload)
@@ -1069,15 +1070,31 @@ COURSE</div>
       return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
     }
 
-    function shareCertificateWhatsApp() {
-      const name = document.getElementById('inpStudentName').value || 'Santri';
-      const ket = document.getElementById('inpKeterangan').value || 'Mumtaz';
+    async function downloadIssuedCertificate() {
+      syncCertPreview();
+      const rec = buildCurrentCertRecord();
+      saveLocalCertRecord(rec);
+      const origTitle = document.title;
+      document.title = `Sertifikat - ${rec.studentName || 'Murid'} (${rec.id})`;
+      registerCertificateToSheet();
+      window.print();
+      setTimeout(() => { document.title = origTitle; }, 1200);
+    }
+
+    async function shareCertificateWhatsApp() {
+      syncCertPreview();
+      const rec = buildCurrentCertRecord();
+      saveLocalCertRecord(rec);
+      const name = rec.studentName || 'Murid';
+      const ket = rec.predicate || 'Mumtaz';
       const shareUrl = getShareableCertificateUrl();
-      const msg = `Assalamu'alaikum ${name}, alhamdulillah berikut adalah Hasil Evaluasi & Sertifikat pembelajaran Al-Qur'an Anda bersama Ustadzah Sumiyati (Predikat: ${ket}):\n\n🎓 Lihat & Unduh PDF Sertifikat:\n${shareUrl}\n\nSemoga menjadi motivasi untuk selalu berinteraksi dengan Al-Qur'an. Barakallahu fiikum! — Ustadzah Sumiyati`;
+      const verifyUrl = `https://quranwithsumiyati.com/verify.html?id=${encodeURIComponent(rec.id)}`;
+      const msg = `Assalamu'alaikum ${name}, alhamdulillah berikut adalah Hasil Evaluasi & Sertifikat pembelajaran Al-Qur'an Anda bersama Ustadzah Sumiyati (Predikat: ${ket} · ID: ${rec.id}):\n\n🎓 Lihat & Unduh PDF Sertifikat:\n${shareUrl}\n\n🛡️ Verifikasi Keaslian Sertifikat:\n${verifyUrl}\n\nSemoga menjadi motivasi untuk selalu berinteraksi dengan Al-Qur'an. Barakallahu fiikum! — Ustadzah Sumiyati`;
       const phoneClean = activeStudentPhone ? activeStudentPhone.replace(/[^0-9]/g, '') : '';
       const waUrl = phoneClean
         ? `https://wa.me/${phoneClean}?text=${encodeURIComponent(msg)}`
         : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      await registerCertificateToSheet();
       window.open(waUrl, '_blank', 'noopener');
     }
 
@@ -1096,8 +1113,8 @@ COURSE</div>
       if (isStudentView) {
         document.body.classList.add('student-view-only');
         document.getElementById('studentActionBanner').style.display = 'block';
-        document.getElementById('navBackAdmin').href = 'tahsin-tajweed.html';
-        document.getElementById('navBackAdmin').innerHTML = '<span class="back-arrow" aria-hidden="true">←</span><span>Back to Course Portal</span>';
+        document.getElementById('navBackAdmin').href = 'index.html';
+        document.getElementById('navBackAdmin').innerHTML = '<span class="back-arrow" aria-hidden="true">←</span><span>Back to Quran with Sumiyati</span>';
       } else if (window.SumiyatiAuth && !SumiyatiAuth.isAdminLoggedIn()) {
         // Require Instructor authentication before allowing access to Certificate Editor
         document.getElementById('certMainWorkspace').style.display = 'none';
@@ -1122,6 +1139,7 @@ COURSE</div>
       if (qs.get('city')) document.getElementById('inpCity').value = qs.get('city');
       if (qs.get('date')) document.getElementById('inpDate').value = qs.get('date');
       if (qs.get('inst')) document.getElementById('inpInstructorName').value = qs.get('inst');
+      if (qs.get('cid')) document.getElementById('inpCertCode').value = qs.get('cid').trim().toUpperCase();
       if (qs.get('phone')) activeStudentPhone = qs.get('phone');
 
       // Verify cryptographic anti-tamper signature when student opens a customized certificate URL
