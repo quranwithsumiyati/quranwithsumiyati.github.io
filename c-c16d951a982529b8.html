@@ -571,14 +571,7 @@
     <!-- Left Live Control Panel (For Instructor) -->
     <aside class="cert-editor-panel" aria-label="Certificate Customizer">
       <h2 class="cert-editor-title">🎓 Buat Hasil Evaluasi</h2>
-      <p class="cert-editor-sub">Pilih santri dari daftar atau isi langsung untuk mencetak PDF sertifikat resmi atas nama <strong>Sumiyati</strong>.</p>
-
-      <div class="cert-field">
-        <label for="selectStudentRoster">Pilih dari Daftar Santri (Opsional)</label>
-        <select id="selectStudentRoster" onchange="handlePickStudent(this.value)">
-          <option value="">— Ketik Manual / Pilih Santri —</option>
-        </select>
-      </div>
+      <p class="cert-editor-sub">Isi data di bawah ini untuk mencetak PDF sertifikat resmi atas nama <strong>Sumiyati</strong>.</p>
 
       <div class="cert-field">
         <label for="inpRightCourseTitle">Nama Kursus (Header Kanan Atas)</label>
@@ -966,6 +959,7 @@ COURSE</div>
     function populateStudentDropdown() {
       if (!window.SumiyatiAuth) return;
       const sel = document.getElementById('selectStudentRoster');
+      if (!sel) return;
       const students = SumiyatiAuth.getAllStudents();
       if (!Array.isArray(students) || students.length === 0) return;
 
